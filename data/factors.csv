@@ -1,0 +1,5 @@
+source,unit,kg_co2e_per_unit,origin,year,link,status
+Diesel,l,2.7,Fictional sample value for prototype testing,,,PENDING VERIFICATION
+Biodiesel blend,l,1.4,Fictional sample value for prototype testing,,,PENDING VERIFICATION
+Grid electricity,kWh,0.3,Fictional sample value for prototype testing,,,PENDING VERIFICATION
+Natural gas,m3,2.0,Fictional sample value for prototype testing,,,PENDING VERIFICATION
