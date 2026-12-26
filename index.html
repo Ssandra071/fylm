@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0F3D0F">
+  <title>Fylm · Sustainable production</title>
+  <link rel="icon" type="image/png" href="./assets/logo.png">
+  <style>
+    :root {
+      color-scheme: light;
+      --forest: #0F3D0F;
+      --forest-light: #1D5B27;
+      --leaf: #6B9E3A;
+      --bright: #91C94C;
+      --cream: #F6F3E8;
+      --paper: #FFFEFA;
+      --ink: #1A2E19;
+      --muted: #687664;
+      --line: #E4E1D6;
+      --beige: #DED3B8;
+      --shadow: 0 12px 32px rgba(15, 61, 15, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: Inter, "Aptos", "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
+    button, input, select, textarea { font: inherit; }
+    button, select { cursor: pointer; }
+    .shell { min-height: 100vh; }
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 5;
+      display: flex;
+      width: 252px;
+      flex-direction: column;
+      gap: 1.25rem;
+      padding: 1.2rem 1rem;
+      overflow-y: auto;
+      background: var(--forest);
+      color: #F6F3E8;
+    }
+    .brand {
+      display: grid;
+      min-height: 142px;
+      place-items: center;
+      padding: 0.5rem;
+      border-bottom: 1px solid rgba(255,255,255,.14);
+    }
+    .brand img { display: block; width: 92px; max-height: 132px; object-fit: contain; }
+    .brand-fallback { color: #F6F3E8; font-size: 2rem; font-weight: 750; }
+    .tagline { margin: -.8rem .25rem 0; color: #DCE8D4; font-size: .82rem; }
+    .demo-button {
+      width: 100%;
+      min-height: 46px;
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 11px;
+      background: var(--leaf);
+      color: white;
+      font-weight: 750;
+      box-shadow: 0 4px 12px rgba(0,0,0,.12);
+    }
+    .demo-button:hover { background: #7DAF45; }
+    .nav-group { display: grid; gap: .35rem; }
+    .nav-label {
+      margin: .3rem .55rem .25rem;
+      color: #BFD2B5;
+      font-size: .7rem;
+      font-weight: 750;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .nav-button {
+      width: 100%;
+      padding: .72rem .75rem;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: #EAF0E5;
+      text-align: left;
+      font-weight: 600;
+    }
+    .nav-button:hover, .nav-button.active { background: rgba(255,255,255,.13); color: white; }
+    .sidebar-bottom { margin-top: auto; color: #DCE8D4; font-size: .76rem; }
+    .main {
+      max-width: 1600px;
+      margin-left: 252px;
+      padding: 1.25rem clamp(1rem, 3vw, 2.6rem) 3rem;
+    }
+    .project-bar {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) minmax(155px, 230px);
+      gap: 1rem;
+      align-items: end;
+      margin-bottom: 1.1rem;
+      padding: .8rem 1rem .65rem;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--paper);
+      box-shadow: 0 3px 14px rgba(15,61,15,.035);
+    }
+    .field-label {
+      display: block;
+      margin-bottom: .35rem;
+      color: #52664C;
+      font-size: .76rem;
+      font-weight: 750;
+    }
+    select, input, textarea {
+      width: 100%;
+      min-height: 42px;
+      padding: .6rem .72rem;
+      border: 1px solid #D5DCCF;
+      border-radius: 9px;
+      background: white;
+      color: var(--ink);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 3px solid rgba(107,158,58,.2);
+      border-color: var(--leaf);
+    }
+    .notice-row { display: grid; gap: .55rem; margin: .7rem 0 1rem; }
+    .notice {
+      padding: .75rem .9rem;
+      border: 1px solid #E5DDBF;
+      border-radius: 11px;
+      background: #FBF8EC;
+      color: #554E39;
+      font-size: .84rem;
+    }
+    .notice.privacy { border-color: #DDE7D5; background: #EFF4E9; color: #385337; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: .2rem; color: var(--forest); font-size: clamp(1.55rem, 2.4vw, 2.15rem); letter-spacing: -.035em; }
+    h2 { color: var(--forest); font-size: 1.3rem; letter-spacing: -.02em; }
+    h3 { color: var(--forest); font-size: 1.03rem; }
+    .page-subtitle { margin: 0 0 1rem; color: var(--muted); }
+    .page { display: none; }
+    .page.active { display: block; }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      margin: .6rem 0 1.15rem;
+      padding: clamp(1.35rem, 3vw, 2.3rem);
+      border-radius: 23px;
+      background:
+        radial-gradient(circle at 88% 14%, rgba(145,201,76,.22), transparent 31%),
+        linear-gradient(125deg, #0F3D0F, #1D5B27 58%, #367C3D);
+      color: #F6F3E8;
+      box-shadow: 0 14px 34px rgba(15,61,15,.18);
+    }
+    .hero::after {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(135deg, transparent 48%, rgba(220,235,203,.7) 49%, transparent 50%) 75% 14% / 70px 70px,
+        linear-gradient(45deg, transparent 48%, rgba(220,235,203,.7) 49%, transparent 50%) 82% 20% / 70px 70px;
+      content: "";
+      opacity: .09;
+      pointer-events: none;
+    }
+    .hero-inner { position: relative; z-index: 1; }
+    .eyebrow { color: #DCEBCB; font-size: .76rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    .hero-total { margin: .3rem 0; color: white; font-size: clamp(3rem, 7vw, 5.3rem); font-weight: 800; letter-spacing: -.06em; line-height: 1.02; }
+    .hero-total small { color: #DCEBCB; font-size: 1rem; font-weight: 600; letter-spacing: 0; }
+    .hero-context { color: #E5EEDD; font-size: .9rem; }
+    .progress-track { height: 10px; margin: .75rem 0 .4rem; overflow: hidden; border-radius: 99px; background: rgba(255,255,255,.22); }
+    .progress-fill { height: 100%; border-radius: inherit; background: #A9DF55; transition: width .25s ease; }
+    .hero-minis { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .75rem; margin-top: 1.35rem; }
+    .mini {
+      padding: .75rem .9rem;
+      border: 1px solid rgba(255,255,255,.17);
+      border-radius: 13px;
+      background: rgba(255,255,255,.1);
+    }
+    .mini-label { display: block; color: #DCEBCB; font-size: .73rem; font-weight: 650; }
+    .mini-value { display: block; margin-top: .12rem; color: white; font-size: clamp(1.15rem,2.4vw,1.65rem); font-weight: 800; }
+    .metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .8rem; margin: 1rem 0 1.25rem; }
+    .metric-card, .panel, .option-card, .track-card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--paper);
+      box-shadow: 0 4px 18px rgba(15,61,15,.04);
+    }
+    .metric-card { padding: 1rem 1.1rem; }
+    .metric-name { color: #5B6C55; font-size: .78rem; font-weight: 700; }
+    .metric-value { display: block; margin-top: .12rem; color: var(--forest); font-size: clamp(1.45rem,2.8vw,2rem); font-weight: 800; letter-spacing: -.04em; }
+    .metric-foot { color: var(--leaf); font-size: .78rem; font-weight: 700; }
+    .panel { margin: 1rem 0; padding: clamp(1rem,2.2vw,1.45rem); }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: .8rem; margin-bottom: .85rem; }
+    .panel-head h2, .panel-head h3 { margin: 0; }
+    .chart-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
+    .chart-card { min-width: 0; padding: .9rem; border: 1px solid var(--line); border-radius: 13px; background: #FFFDF7; }
+    .chart-card h3 { margin-bottom: .8rem; font-size: .9rem; }
+    .bar-list { display: grid; gap: .65rem; }
+    .bar-row { display: grid; grid-template-columns: minmax(95px, 130px) 1fr minmax(42px, auto); gap: .55rem; align-items: center; font-size: .78rem; }
+    .bar-label { overflow: hidden; color: #4E5D49; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-track { height: 12px; overflow: hidden; border-radius: 99px; background: #EEECE4; }
+    .bar-fill { height: 100%; min-width: 2px; border-radius: inherit; background: var(--leaf); }
+    .bar-fill.beige { background: var(--beige); }
+    .bar-value { color: #40523A; text-align: right; font-variant-numeric: tabular-nums; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 13px; background: var(--paper); }
+    table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+    th, td { padding: .72rem .8rem; border-bottom: 1px solid #ECEAE1; text-align: left; vertical-align: top; }
+    th { background: #F2F0E7; color: #4D6048; font-size: .73rem; font-weight: 800; letter-spacing: .03em; }
+    tr:last-child td { border-bottom: 0; }
+    tr.total-row td { background: #EFF4E9; color: var(--forest); font-weight: 800; }
+    .recommended {
+      display: inline-block;
+      padding: .3rem .65rem;
+      border-radius: 99px;
+      background: #A9DF55;
+      color: #143D13;
+      font-size: .68rem;
+      font-weight: 850;
+      letter-spacing: .07em;
+      white-space: nowrap;
+    }
+    .summary-line { margin: .9rem 0; padding: .95rem 1rem; border-left: 4px solid var(--leaf); border-radius: 0 12px 12px 0; background: #EAF2E1; color: var(--forest); font-weight: 700; }
+    .tradeoff { margin: .9rem 0; padding: .9rem 1rem; border: 1px solid #E7DDBE; border-radius: 12px; background: #FBF6E7; color: #574C2D; }
+    .muted { color: var(--muted); font-size: .82rem; }
+    .form-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .8rem; }
+    .field { display: block; min-width: 0; }
+    .option-card { margin: .8rem 0; padding: 1rem; }
+    .option-head { display: flex; justify-content: space-between; align-items: center; gap: .7rem; margin-bottom: .7rem; }
+    .option-head h3 { margin: 0; }
+    .line-row { display: grid; grid-template-columns: minmax(160px,1.3fr) minmax(110px,.7fr) auto; gap: .6rem; align-items: end; margin: .55rem 0; }
+    .button-row { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .9rem; }
+    .button {
+      min-height: 42px;
+      padding: .58rem .9rem;
+      border: 1px solid var(--forest);
+      border-radius: 10px;
+      background: var(--forest);
+      color: white;
+      font-weight: 750;
+    }
+    .button:hover { background: var(--forest-light); }
+    .button.secondary { border-color: #C7D4BC; background: white; color: var(--forest); }
+    .button.secondary:hover { background: #F0F5EA; }
+    .button:disabled { cursor: not-allowed; opacity: .55; }
+    .inline-error, .inline-success { margin: .7rem 0; padding: .75rem .9rem; border-radius: 10px; }
+    .inline-error { border: 1px solid #E7C4B8; background: #FFF1EC; color: #793C2B; }
+    .inline-success { border: 1px solid #D4E4C8; background: #EFF6E9; color: #295629; }
+    .status-pill { display: inline-block; padding: .2rem .55rem; border: 1px solid #E4D9B6; border-radius: 99px; background: #FAF4DE; color: #615328; font-size: .7rem; font-weight: 750; }
+    .track-card { padding: clamp(1rem,2vw,1.5rem); }
+    .track-number { margin: .3rem 0; color: var(--forest); font-size: clamp(2.5rem,6vw,4.2rem); font-weight: 850; letter-spacing: -.06em; }
+    .track-bar { height: 16px; margin: .8rem 0; overflow: hidden; border-radius: 99px; background: #E7E8DE; }
+    .track-bar > div { height: 100%; border-radius: inherit; background: linear-gradient(90deg,var(--leaf),var(--bright)); }
+    .footnote { margin-top: 1rem; color: var(--muted); font-size: .76rem; }
+    .ai-card { padding: 1rem; border: 1px dashed #B6C7A9; border-radius: 14px; background: #F6F8F1; }
+    @media (max-width: 950px) {
+      .sidebar { width: 205px; }
+      .main { margin-left: 205px; padding-inline: 1rem; }
+      .bar-row { grid-template-columns: minmax(82px,105px) 1fr auto; }
+    }
+    @media (max-width: 680px) {
+      .sidebar { position: static; width: 100%; min-height: auto; padding: .7rem; gap: .55rem; }
+      .brand { min-height: 0; padding: .1rem; border: 0; }
+      .brand img { width: 58px; max-height: 80px; }
+      .tagline, .sidebar-bottom { display: none; }
+      .sidebar .nav-group { display: flex; overflow-x: auto; }
+      .nav-label { display: none; }
+      .nav-button { width: auto; min-width: max-content; padding: .55rem .7rem; font-size: .78rem; }
+      .demo-button { min-height: 40px; }
+      .main { margin-left: 0; padding: .85rem .8rem 2rem; }
+      .project-bar { grid-template-columns: 1fr 1fr; gap: .6rem; padding: .65rem; }
+      .hero-minis, .metric-grid { grid-template-columns: 1fr; }
+      .chart-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .line-row { grid-template-columns: 1fr 1fr; }
+      .line-row .remove-line { grid-column: 1 / -1; }
+      th, td { padding: .58rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="./assets/logo.png" alt="Fylm" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+        <strong class="brand-fallback" hidden>Fylm</strong>
+      </div>
+      <p class="tagline">Sustainability is not doing less. It is making better decisions.</p>
+      <button class="demo-button" id="load-demo">Load demo case</button>
+      <nav class="nav-group" aria-label="Main navigation">
+        <span class="nav-label">Modules</span>
+        <button class="nav-button active" data-page="summary">1 · Summary</button>
+        <button class="nav-button" data-page="comparator">2 · Compare</button>
+        <button class="nav-button" data-page="factors">3 · Factors & assumptions</button>
+        <button class="nav-button" data-page="tracking">4 · Tracking</button>
+      </nav>
+      <div class="sidebar-bottom">Illustrative prototype · No account required</div>
+    </aside>
+
+    <main class="main">
+      <div class="project-bar">
+        <label>
+          <span class="field-label">Project</span>
+          <select id="project-select">
+            <option value="demo">The Jungle Echo · Demo</option>
+            <option value="calculation">Generic production</option>
+          </select>
+        </label>
+        <label>
+          <span class="field-label">Phase</span>
+          <select id="phase-select">
+            <option>Production</option>
+            <option>Pre-production</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="notice-row">
+        <div class="notice">Hypothetical case with illustrative data. These figures are not official.</div>
+        <div class="notice privacy">Privacy: use generic quantities (litres, hours, km, kg, kWh) and approximate costs only. Never enter real budgets or production names.</div>
+      </div>
+
+      <section class="page active" id="page-summary"></section>
+      <section class="page" id="page-comparator"></section>
+      <section class="page" id="page-factors"></section>
+      <section class="page" id="page-tracking"></section>
+    </main>
+  </div>
+
+  <script>
+    // The demo and factors are loaded from the project's editable data files.
+    const state = {
+      mode: "demo",
+      page: "summary",
+      demo: null,
+      factors: [],
+      options: [],
+      results: null,
+      maxOverrun: 10,
+      trackTarget: 18.5
+    };
+
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+    const money = value => `€${Number(value).toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
+    const number = value => Number(value).toLocaleString("en-US", { maximumFractionDigits: 2 });
+    const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+
+    async function loadData() {
+      const [demoResponse, factorsResponse] = await Promise.all([
+        fetch("./data/demo_case.json"),
+        fetch("./data/factors.csv")
+      ]);
+      if (!demoResponse.ok || !factorsResponse.ok) {
+        throw new Error("Could not load the demo case or factor table.");
+      }
+      state.demo = await demoResponse.json();
+      state.factors = parseCsv(await factorsResponse.text());
+      state.trackTarget = state.demo.track.objective_t_co2e;
+    }
+
+    function parseCsv(text) {
+      const [headerLine, ...lines] = text.trim().split(/\r?\n/);
+      const headers = headerLine.split(",");
+      return lines.filter(Boolean).map(line => {
+        const values = line.split(",");
+        return Object.fromEntries(headers.map((header, index) => [header, values[index] ?? ""]));
+      });
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      $("#project-select").value = mode;
+      state.results = mode === "demo" ? null : state.results;
+      renderCurrentPage();
+    }
+
+    function navigate(page) {
+      state.page = page;
+      $$(".nav-button").forEach(button => button.classList.toggle("active", button.dataset.page === page));
+      $$(".page").forEach(section => section.classList.toggle("active", section.id === `page-${page}`));
+      renderCurrentPage();
+    }
+
+    function currentEstimate() {
+      if (state.mode === "demo") return state.demo.track.estimated_t_co2e;
+      if (!state.results) return null;
+      return state.results.recommended.result.emissions_t_co2e;
+    }
+
+    function renderHero() {
+      const current = currentEstimate();
+      const target = Number(state.trackTarget) || state.demo.track.objective_t_co2e;
+      let savedCo2 = "—";
+      let savedCost = "—";
+      let sector = "—";
+      let belowText = "Calculate options to see an estimate";
+
+      if (state.mode === "demo") {
+        savedCo2 = `−${state.demo.summary.co2e_saved_percent}%`;
+        savedCost = `−${money(state.demo.summary.cost_saved_eur)}`;
+        sector = `${state.demo.summary.vs_sector_percent}%`;
+        belowText = target === state.demo.track.objective_t_co2e
+          ? `${state.demo.track.below_objective_percent}% below target`
+          : current <= target
+            ? `${Math.round((target - current) / target * 100)}% below target`
+            : `${Math.round((current - target) / target * 100)}% above target`;
+      } else if (state.results) {
+        const base = state.results.comparisons[0].result;
+        const best = state.results.recommended.result;
+        const co2Percent = base.emissions_t_co2e
+          ? (base.emissions_t_co2e - best.emissions_t_co2e) / base.emissions_t_co2e * 100
+          : 0;
+        savedCo2 = `${co2Percent >= 0 ? "−" : "+"}${Math.abs(co2Percent).toFixed(0)}%`;
+        savedCost = `${base.cost_eur >= best.cost_eur ? "−" : "+"}${money(Math.abs(base.cost_eur - best.cost_eur))}`;
+        belowText = current <= target
+          ? `${Math.round((target - current) / target * 100)}% below target`
+          : `${Math.round((current - target) / target * 100)}% above target`;
+      }
+
+      const displayTotal = current === null ? "—" : `${number(current)} <small>t CO2e</small>`;
+      const fill = current === null ? 0 : Math.min(100, Math.max(0, current / target * 100));
+      return `
+        <section class="hero">
+          <div class="hero-inner">
+            <div class="eyebrow">Shoot Impact</div>
+            <div class="hero-total">${displayTotal}</div>
+            <div class="hero-context">${escapeHtml(belowText)} · target ${number(target)} t</div>
+            <div class="progress-track" role="progressbar" aria-label="Progress towards target" aria-valuenow="${fill.toFixed(0)}" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-fill" style="width:${fill.toFixed(2)}%"></div>
+            </div>
+            <div class="hero-minis">
+              <div class="mini"><span class="mini-label">CO2e saved</span><strong class="mini-value">${escapeHtml(savedCo2)}</strong></div>
+              <div class="mini"><span class="mini-label">Cost saved</span><strong class="mini-value">${escapeHtml(savedCost)}</strong></div>
+              <div class="mini"><span class="mini-label">Vs. sector average</span><strong class="mini-value">${escapeHtml(sector)}</strong></div>
+            </div>
+          </div>
+        </section>`;
+    }
+
+    function metricCard(label, value, foot = "") {
+      return `<div class="metric-card"><span class="metric-name">${escapeHtml(label)}</span><strong class="metric-value">${escapeHtml(value)}</strong><span class="metric-foot">${escapeHtml(foot)}</span></div>`;
+    }
+
+    function barChart(title, rows, valueKey, color = "green", formatter = number) {
+      const max = Math.max(1, ...rows.map(row => Number(row[valueKey])));
+      return `
+        <div class="chart-card">
+          <h3>${escapeHtml(title)}</h3>
+          <div class="bar-list">
+            ${rows.map(row => `
+              <div class="bar-row">
+                <span class="bar-label" title="${escapeHtml(row.label)}">${escapeHtml(row.label)}</span>
+                <div class="bar-track"><div class="bar-fill ${color === "beige" ? "beige" : ""}" style="width:${Math.max(1, Number(row[valueKey]) / max * 100)}%"></div></div>
+                <span class="bar-value">${escapeHtml(formatter(row[valueKey]))}</span>
+              </div>`).join("")}
+          </div>
+        </div>`;
+    }
+
+    function renderSummary() {
+      const root = $("#page-summary");
+      if (state.mode === "demo") {
+        const summary = state.demo.summary;
+        const departments = state.demo.departments;
+        const rows = departments.map(item => `
+          <tr><td>${escapeHtml(item.department)}</td>
+            <td>${number(item.conventional_t_co2e)}</td><td>${number(item.fylm_t_co2e)}</td>
+            <td>${number(item.saved_t_co2e)}</td><td>${money(item.conventional_cost_eur)}</td>
+            <td>${money(item.fylm_cost_eur)}</td></tr>`).join("");
+        const totals = state.demo.totals;
+        root.innerHTML = `
+          <h1>Summary <span class="muted">· ANALYSE</span></h1>
+          <p class="page-subtitle">A clear view of emissions and cost across the production.</p>
+          ${renderHero()}
+          <div class="metric-grid">
+            ${metricCard("CO2e saved", `${summary.co2e_saved_percent}%`, "vs. conventional plan")}
+            ${metricCard("Cost saved", money(summary.cost_saved_eur), `−${summary.cost_saved_percent}% vs. plan`)}
+            ${metricCard("Vs. sector average", `${summary.vs_sector_percent}%`, "illustrative demo figure")}
+          </div>
+          <section class="panel">
+            <div class="panel-head"><h2>Department breakdown</h2><span class="muted">The demo values are shown as supplied.</span></div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Department</th><th>Conventional (t CO2e)</th><th>With Fylm (t CO2e)</th><th>Saved (t)</th><th>Cost before</th><th>Cost after</th></tr></thead>
+              <tbody>${rows}
+                <tr class="total-row"><td>TOTAL</td><td>${number(totals.conventional_t_co2e)}</td><td>${number(totals.fylm_t_co2e)}</td><td>${number(totals.saved_t_co2e)}</td><td>${money(totals.conventional_cost_eur)}</td><td>${money(totals.fylm_cost_eur)}</td></tr>
+              </tbody>
+            </table></div>
+            <div class="chart-grid" style="margin-top:1rem">
+              ${barChart("CO2e by department · conventional plan", departments.map(item => ({label:item.department,value:item.conventional_t_co2e})), "value", "beige")}
+              ${barChart("CO2e by department · with Fylm", departments.map(item => ({label:item.department,value:item.fylm_t_co2e})), "value", "green")}
+              ${barChart("Cost by department · before", departments.map(item => ({label:item.department,value:item.conventional_cost_eur})), "value", "beige", money)}
+              ${barChart("Cost by department · after", departments.map(item => ({label:item.department,value:item.fylm_cost_eur})), "value", "green", money)}
+            </div>
+          </section>
+          <div class="tradeoff"><strong>Visible trade-off:</strong> catering saves 0.6 t CO2e, but costs €500 more for compostable packaging.</div>`;
+      } else {
+        if (!state.results) {
+          root.innerHTML = `<h1>Summary <span class="muted">· ANALYSE</span></h1><p class="page-subtitle">Your production footprint and savings at a glance.</p>${renderHero()}<div class="panel"><h2>No calculation yet</h2><p>Open <strong>Compare</strong>, enter a few production quantities, and calculate your options to see a summary here.</p><button class="button" data-go="comparator">Go to comparison</button></div>`;
+          return;
+        }
+        const { comparisons, recommended } = state.results;
+        const base = comparisons[0].result;
+        const best = recommended.result;
+        const saved = base.emissions_t_co2e ? (base.emissions_t_co2e - best.emissions_t_co2e) / base.emissions_t_co2e * 100 : 0;
+        root.innerHTML = `<h1>Summary <span class="muted">· ANALYSE</span></h1><p class="page-subtitle">Your production footprint and savings at a glance.</p>${renderHero()}
+          <div class="metric-grid">
+            ${metricCard("CO2e saved vs. base", `${saved.toFixed(1)}%`, "calculated from your entries")}
+            ${metricCard("Cost saved vs. base", money(base.cost_eur - best.cost_eur), "approximate cost")}
+            ${metricCard("Vs. sector average", "No data", "no verified reference entered")}
+          </div>
+          <section class="panel"><h2>Option totals</h2>${renderComparisonTable(comparisons, recommended.result.name)}
+          <p class="footnote">No department-level data or sector benchmark was entered, so this view shows option totals only.</p></section>`;
+      }
+    }
+
+    function renderComparisonTable(comparisons, recommendedName) {
+      return `<div class="table-wrap"><table><thead><tr><th>Option</th><th>CO2e (tonnes)</th><th>Cost</th><th>CO2e change vs. base</th><th>Cost change vs. base</th></tr></thead><tbody>
+        ${comparisons.map(item => `<tr><td>${escapeHtml(item.result.name)} ${item.result.name === recommendedName ? '<span class="recommended">RECOMMENDED</span>' : ""}</td><td>${number(item.result.emissions_t_co2e)}</td><td>${money(item.result.cost_eur)}</td><td>${number(item.delta_t_co2e_vs_base)} t</td><td>${money(item.delta_cost_eur_vs_base)}</td></tr>`).join("")}
+      </tbody></table></div>`;
+    }
+
+    function renderDemoComparator() {
+      const options = state.demo.energy_scenarios;
+      const base = options[0];
+      const recommendation = state.demo.recommended_energy_scenario;
+      const rows = options.map(item => ({
+        label: item.name,
+        emissions_t_co2e: item.emissions_t_co2e,
+        cost_eur: item.cost_eur
+      }));
+      const table = `<div class="table-wrap"><table><thead><tr><th>Option</th><th>CO2e (tonnes)</th><th>Cost</th><th>CO2e change vs. base</th><th>Cost change vs. base</th><th>Notes</th></tr></thead><tbody>
+        ${options.map(item => `<tr><td>${escapeHtml(item.name)} ${item.name === recommendation.name ? '<span class="recommended">RECOMMENDED</span>' : ""}</td><td>${number(item.emissions_t_co2e)}</td><td>${money(item.cost_eur)}</td><td>${number(item.delta_t_co2e_vs_base)} t</td><td>${money(item.delta_cost_eur_vs_base)}</td><td>${escapeHtml(item.notes)}</td></tr>`).join("")}
+        </tbody></table></div>`;
+      return `
+        <section class="panel">
+          <div class="panel-head"><h2>Shoot energy options</h2><span class="status-pill">Precomputed demo</span></div>
+          <p class="muted">These presentation values are loaded directly and are not recalculated with the editable factors.</p>
+          <div class="chart-grid">
+            ${barChart("CO2e by option · tonnes", rows, "emissions_t_co2e")}
+            ${barChart("Cost by option · EUR", rows, "cost_eur", "green", money)}
+          </div>
+          ${table}
+          <div class="summary-line"><span class="recommended">RECOMMENDED</span><br><strong>${escapeHtml(recommendation.name)}:</strong> −49% CO2e and €2,500 less than the base plan.</div>
+          <div class="tradeoff"><strong>Trade-off:</strong> ${escapeHtml(options[3].name)} avoids ${number(state.demo.energy_tradeoff.extra_t_co2e_avoided)} additional tonnes, but costs ${money(state.demo.energy_tradeoff.extra_cost_eur)} more (about ${money(state.demo.energy_tradeoff.approx_cost_per_extra_tonne_eur)} per extra tonne avoided). Grid access is required.</div>
+        </section>
+        <section class="ai-card"><strong>AI explanation</strong><p class="muted">The static public site does not expose an API key. Claude can be enabled only through a secure server-side integration.</p><button class="button" disabled>Explain results</button></section>`;
+    }
+
+    function ensureOptions(count) {
+      while (state.options.length < count) {
+        const index = state.options.length;
+        state.options.push({
+          name: index === 0 ? "Base plan" : `Option ${index + 1}`,
+          cost_eur: 0,
+          notes: "",
+          lines: [{ source: state.factors[0]?.source || "", unit: state.factors[0]?.unit || "", quantity: 0 }]
+        });
+      }
+      state.options = state.options.slice(0, count);
+    }
+
+    function captureOptions() {
+      $$(".option-card").forEach(card => {
+        const index = Number(card.dataset.option);
+        const option = state.options[index];
+        if (!option) return;
+        option.name = $("[data-name]", card).value.trim();
+        option.cost_eur = Number($("[data-cost]", card).value);
+        option.notes = $("[data-notes]", card).value.trim();
+        option.lines = $$(".line-row", card).map(row => {
+          const selected = $("[data-source]", row).value.split("|||");
+          return {
+            source: selected[0],
+            unit: selected[1],
+            quantity: Number($("[data-quantity]", row).value)
+          };
+        });
+      });
+      state.maxOverrun = Number($("#max-overrun")?.value ?? state.maxOverrun);
+    }
+
+    function optionCard(option, optionIndex) {
+      const lines = option.lines.map((line, lineIndex) => {
+        const selected = `${line.source}|||${line.unit}`;
+        return `<div class="line-row" data-line="${lineIndex}">
+          <label class="field"><span class="field-label">Source · unit</span>
+            <select data-source>${state.factors.map(factor => `<option value="${escapeHtml(`${factor.source}|||${factor.unit}`)}" ${selected === `${factor.source}|||${factor.unit}` ? "selected" : ""}>${escapeHtml(factor.source)} · ${escapeHtml(factor.unit)}</option>`).join("")}</select>
+          </label>
+          <label class="field"><span class="field-label">Quantity</span><input data-quantity type="number" min="0" step="any" value="${escapeHtml(line.quantity)}"></label>
+          <button class="button secondary remove-line" type="button" data-remove-line="${optionIndex}:${lineIndex}" aria-label="Remove line">Remove line</button>
+        </div>`;
+      }).join("");
+      return `<article class="option-card" data-option="${optionIndex}">
+        <div class="option-head"><h3>${optionIndex === 0 ? "Base option" : `Option ${optionIndex + 1}`}</h3>${optionIndex === 0 ? '<span class="status-pill">Comparison baseline</span>' : ""}</div>
+        <div class="form-grid">
+          <label class="field"><span class="field-label">Option name</span><input data-name maxlength="80" value="${escapeHtml(option.name)}"></label>
+          <label class="field"><span class="field-label">Approximate cost (€)</span><input data-cost type="number" min="0" step="100" value="${escapeHtml(option.cost_eur)}"></label>
+          <label class="field"><span class="field-label">Production notes</span><input data-notes maxlength="180" placeholder="Optional, non-confidential" value="${escapeHtml(option.notes)}"></label>
+        </div>
+        <div class="lines">${lines}</div>
+        <button class="button secondary" type="button" data-add-line="${optionIndex}">+ Add consumption line</button>
+      </article>`;
+    }
+
+    function renderCalcForm() {
+      ensureOptions(Number($("#option-count")?.value || state.options.length || 3));
+      return `
+        <section class="panel">
+          <div class="panel-head"><h2>Set up your options</h2><span class="muted">Use approximate, generic quantities.</span></div>
+          <div class="form-grid">
+            <label class="field"><span class="field-label">Number of options</span><select id="option-count">${[2,3,4].map(count => `<option ${state.options.length === count ? "selected" : ""}>${count}</option>`).join("")}</select></label>
+            <label class="field"><span class="field-label">Maximum cost increase vs. base (%)</span><input id="max-overrun" type="number" min="0" max="100" step="1" value="${state.maxOverrun}"><span class="muted">The lower-emission recommendation must stay within this limit.</span></label>
+          </div>
+          <div id="option-list">${state.options.map(optionCard).join("")}</div>
+          <div id="calc-error" aria-live="polite"></div>
+          <button class="button" id="calculate-options">Calculate and compare</button>
+        </section>
+        <section class="ai-card"><strong>AI explanation</strong><p class="muted">Claude is disabled on this static site so no API key is exposed in browser code. The calculations work without AI.</p><button class="button" disabled>Explain results</button></section>
+        ${state.results ? renderCalculatedResults() : `<div class="panel"><h2>Your results will appear here</h2><p class="muted">Add at least one positive consumption quantity for each option, then calculate.</p></div>`}`;
+    }
+
+    function calculateOptions() {
+      captureOptions();
+      const error = $("#calc-error");
+      const names = state.options.map(option => option.name.toLowerCase());
+      if (state.options.some(option => !option.name)) {
+        error.innerHTML = '<div class="inline-error">Give every option a name.</div>';
+        return;
+      }
+      if (new Set(names).size !== names.length) {
+        error.innerHTML = '<div class="inline-error">Each option needs a unique name.</div>';
+        return;
+      }
+      if (state.options.some(option => !option.lines.some(line => line.quantity > 0))) {
+        error.innerHTML = '<div class="inline-error">Enter at least one quantity greater than 0 for each option.</div>';
+        return;
+      }
+      try {
+        const results = state.options.map(option => {
+          const lines = option.lines.map(line => {
+            const factor = state.factors.find(item =>
+              item.source.toLowerCase() === line.source.toLowerCase() &&
+              item.unit.toLowerCase() === line.unit.toLowerCase()
+            );
+            if (!factor) throw new Error(`No factor found for ${line.source} (${line.unit}).`);
+            if (!Number.isFinite(line.quantity) || line.quantity < 0) throw new Error("Quantities must be finite, non-negative numbers.");
+            return { ...line, factor: Number(factor.kg_co2e_per_unit), factor_status: factor.status, kg_co2e: line.quantity * Number(factor.kg_co2e_per_unit) };
+          });
+          const emissions_kg_co2e = lines.reduce((sum, line) => sum + line.kg_co2e, 0);
+          return {
+            name: option.name,
+            emissions_kg_co2e,
+            emissions_t_co2e: emissions_kg_co2e / 1000,
+            cost_eur: Number(option.cost_eur),
+            notes: option.notes,
+            lines
+          };
+        });
+        if (results.some(result => !Number.isFinite(result.cost_eur) || result.cost_eur < 0)) {
+          throw new Error("Costs must be finite, non-negative numbers.");
+        }
+        const base = results[0];
+        const comparisons = results.map(result => ({
+          result,
+          delta_t_co2e_vs_base: result.emissions_t_co2e - base.emissions_t_co2e,
+          delta_cost_eur_vs_base: result.cost_eur - base.cost_eur
+        }));
+        const limit = base.cost_eur * (1 + state.maxOverrun / 100);
+        const eligible = comparisons.filter(item => item.result.cost_eur <= limit);
+        const recommended = eligible.reduce((best, item) =>
+          !best ||
+          item.result.emissions_t_co2e < best.result.emissions_t_co2e ||
+          (item.result.emissions_t_co2e === best.result.emissions_t_co2e && item.result.cost_eur < best.result.cost_eur)
+            ? item
+            : best, null);
+        state.results = { comparisons, recommended };
+        renderCurrentPage();
+      } catch (errorValue) {
+        error.innerHTML = `<div class="inline-error">${escapeHtml(errorValue.message)}</div>`;
+      }
+    }
+
+    function renderCalculatedResults() {
+      const { comparisons, recommended } = state.results;
+      const base = comparisons[0].result;
+      const best = recommended.result;
+      const rows = comparisons.map(item => ({label:item.result.name, value:item.result.emissions_t_co2e}));
+      const costRows = comparisons.map(item => ({label:item.result.name, value:item.result.cost_eur}));
+      const tradeoffs = [];
+      for (let first = 0; first < comparisons.length; first++) {
+        for (let second = first + 1; second < comparisons.length; second++) {
+          const a = comparisons[first].result;
+          const b = comparisons[second].result;
+          const greener = a.emissions_t_co2e <= b.emissions_t_co2e ? a : b;
+          const dirtier = greener === a ? b : a;
+          const avoided = dirtier.emissions_t_co2e - greener.emissions_t_co2e;
+          const extra = greener.cost_eur - dirtier.cost_eur;
+          if (avoided > 0 && extra > 0) tradeoffs.push({greener, dirtier, avoided, extra, perTonne:extra / avoided});
+        }
+      }
+      const used = [...new Map(
+        comparisons.flatMap(item =>
+          item.result.lines.map(line => [`${line.source}|${line.unit}`, line])
+        )
+      ).values()];
+      const savedPercent = base.emissions_t_co2e ? (base.emissions_t_co2e - best.emissions_t_co2e) / base.emissions_t_co2e * 100 : 0;
+      return `
+        <section class="panel">
+          <div class="panel-head"><h2>Result</h2><span class="recommended">RECOMMENDED</span></div>
+          <div class="summary-line"><strong>${escapeHtml(best.name)}:</strong> ${savedPercent.toFixed(0)}% CO2e ${savedPercent >= 0 ? "lower" : "higher"} and ${money(Math.abs(base.cost_eur - best.cost_eur))} ${base.cost_eur >= best.cost_eur ? "less" : "more"} than the base plan.</div>
+          <p class="muted">Recommendation: lowest emissions among options within the ${state.maxOverrun}% cost-increase limit. Ties go to the lower-cost option.</p>
+          <div class="chart-grid">
+            ${barChart("CO2e by option · tonnes", rows, "value")}
+            ${barChart("Cost by option", costRows, "value", "green", money)}
+          </div>
+          ${renderComparisonTable(comparisons, best.name)}
+          ${tradeoffs.length ? `<div class="tradeoff"><strong>Visible trade-off:</strong><ul>${tradeoffs.map(item => `<li>${escapeHtml(item.greener.name)} avoids ${number(item.avoided)} t more than ${escapeHtml(item.dirtier.name)} and costs ${money(item.extra)} more (${money(item.perTonne)} per extra tonne avoided).</li>`).join("")}</ul></div>` : `<p class="muted">No greener, more expensive option pairs in this comparison.</p>`}
+          <details class="panel"><summary><strong>Assumptions and factors used</strong></summary>
+            <p class="muted">Cost is an approximate user-entered estimate. CO2e = quantity × factor; 1,000 kg = 1 tonne.</p>
+            <div class="table-wrap"><table><thead><tr><th>Source</th><th>Quantity</th><th>Unit</th><th>kg CO2e/unit</th><th>Status</th></tr></thead><tbody>
+            ${used.map(line => `<tr><td>${escapeHtml(line.source)}</td><td>${number(line.quantity)}</td><td>${escapeHtml(line.unit)}</td><td>${number(line.factor)}</td><td><span class="status-pill">${escapeHtml(line.factor_status || "PENDING VERIFICATION")}</span></td></tr>`).join("")}
+            </tbody></table></div>
+          </details>
+        </section>`;
+    }
+
+    function renderFactors() {
+      const root = $("#page-factors");
+      root.innerHTML = `
+        <h1>Factors & assumptions</h1>
+        <p class="page-subtitle">Edit illustrative factors for this browser session. Nothing is written to the CSV or a database.</p>
+        <section class="panel">
+          <div class="panel-head"><h2>Emission factors</h2><span class="status-pill">Examples need verification</span></div>
+          <div class="table-wrap"><table><thead><tr><th>Source</th><th>Unit</th><th>kg CO2e per unit</th><th>Origin</th><th>Year</th><th>Source link</th><th>Status</th></tr></thead>
+          <tbody>${state.factors.map((factor, index) => `<tr data-factor="${index}">
+            <td><input data-key="source" value="${escapeHtml(factor.source)}"></td>
+            <td><input data-key="unit" value="${escapeHtml(factor.unit)}"></td>
+            <td><input data-key="kg_co2e_per_unit" type="number" min="0" step="any" value="${escapeHtml(factor.kg_co2e_per_unit)}"></td>
+            <td><input data-key="origin" value="${escapeHtml(factor.origin)}"></td>
+            <td><input data-key="year" value="${escapeHtml(factor.year)}"></td>
+            <td><input data-key="link" type="url" value="${escapeHtml(factor.link)}"></td>
+            <td><input data-key="status" value="${escapeHtml(factor.status)}"></td>
+          </tr>`).join("")}</tbody></table></div>
+          <div id="factor-error" aria-live="polite"></div>
+          <div class="button-row"><button class="button secondary" id="add-factor">Add factor</button><button class="button" id="save-factors">Save for this session</button></div>
+          <p class="footnote">Suggested official sources to consult: DEFRA / UK Government, ADEME Base Empreinte, and GHG Protocol. All current numeric samples are fictional and marked PENDING VERIFICATION.</p>
+        </section>`;
+    }
+
+    function saveFactors() {
+      const updated = readFactorRows();
+      const seen = new Set();
+      for (const item of updated) {
+        const key = `${item.source.toLowerCase()}|${item.unit.toLowerCase()}`;
+        const value = Number(item.kg_co2e_per_unit);
+        if (!item.source || !item.unit || !Number.isFinite(value) || value < 0) {
+          $("#factor-error").innerHTML = '<div class="inline-error">Each factor needs a source, unit, and finite non-negative number.</div>';
+          return;
+        }
+        if (seen.has(key)) {
+          $("#factor-error").innerHTML = `<div class="inline-error">Duplicate factor for ${escapeHtml(item.source)} (${escapeHtml(item.unit)}).</div>`;
+          return;
+        }
+        seen.add(key);
+        item.kg_co2e_per_unit = value;
+        item.status = item.status || "PENDING VERIFICATION";
+      }
+      state.factors = updated;
+      state.results = null;
+      $("#factor-error").innerHTML = '<div class="inline-success">Factors saved for this browser session. Recalculate options to use them.</div>';
+    }
+
+    function readFactorRows() {
+      return $$("#page-factors tbody tr").map(row => {
+        const item = {};
+        $$("[data-key]", row).forEach(input => item[input.dataset.key] = input.value.trim());
+        return item;
+      });
+    }
+
+    function renderTracking() {
+      const root = $("#page-tracking");
+      const current = currentEstimate();
+      const target = Number(state.trackTarget) || state.demo.track.objective_t_co2e;
+      const percent = current === null ? 0 : current / target * 100;
+      const bounded = Math.max(0, Math.min(100, percent));
+      const below = current === null ? "Calculate options to see progress." :
+        current <= target ? `${Math.round((target-current)/target*100)}% below target.` :
+        `${Math.round((current-target)/target*100)}% above target.`;
+      root.innerHTML = `
+        <h1>Tracking <span class="muted">· TRACK</span></h1>
+        <p class="page-subtitle">Follow the current estimate against your production target.</p>
+        <section class="track-card">
+          <label class="field"><span class="field-label">CO2e target (tonnes)</span><input id="track-target" type="number" min="0.1" step="0.5" value="${escapeHtml(target)}"></label>
+          <p class="muted">${state.mode === "demo" ? "Fixed estimate from the precomputed demo case." : "Estimate uses the recommended calculated option."}</p>
+          <div class="track-number">${current === null ? "—" : `${number(current)} t`} <span class="muted">CO2e</span></div>
+          <div class="track-bar" role="progressbar" aria-label="Progress towards CO2e target" aria-valuenow="${bounded.toFixed(0)}" aria-valuemin="0" aria-valuemax="100"><div style="width:${bounded.toFixed(2)}%"></div></div>
+          <strong>${escapeHtml(below)}</strong>
+          <p class="footnote">${current === null ? "Choose Calculation and compare options to add an estimate." : `${number(current)} t of ${number(target)} t target.`}</p>
+        </section>`;
+    }
+
+    function renderCurrentPage() {
+      if (!state.demo) return;
+      if (state.page === "summary") renderSummary();
+      if (state.page === "comparator") {
+        const root = $("#page-comparator");
+        root.innerHTML = `<h1>Comparator <span class="muted">· OPTIMISE</span></h1><p class="page-subtitle">Compare production choices side by side and make cost/emissions trade-offs visible.</p>
+          ${state.mode === "demo" ? renderDemoComparator() : renderCalcForm()}`;
+      }
+      if (state.page === "factors") renderFactors();
+      if (state.page === "tracking") renderTracking();
+    }
+
+    document.addEventListener("click", event => {
+      const nav = event.target.closest("[data-page]");
+      if (nav) navigate(nav.dataset.page);
+      if (event.target.id === "load-demo") {
+        state.mode = "demo";
+        state.results = null;
+        $("#project-select").value = "demo";
+        renderCurrentPage();
+      }
+      if (event.target.id === "calculate-options") calculateOptions();
+      if (event.target.id === "save-factors") saveFactors();
+      if (event.target.id === "add-factor") {
+        state.factors = readFactorRows();
+        state.factors.push({source:"",unit:"",kg_co2e_per_unit:"",origin:"",year:"",link:"",status:"PENDING VERIFICATION"});
+        renderFactors();
+      }
+      if (event.target.dataset.addLine !== undefined) {
+        captureOptions();
+        const optionIndex = Number(event.target.dataset.addLine);
+        state.options[optionIndex].lines.push({source:state.factors[0]?.source || "",unit:state.factors[0]?.unit || "",quantity:0});
+        renderCurrentPage();
+      }
+      if (event.target.dataset.removeLine !== undefined) {
+        captureOptions();
+        const [optionIndex, lineIndex] = event.target.dataset.removeLine.split(":").map(Number);
+        if (state.options[optionIndex].lines.length > 1) state.options[optionIndex].lines.splice(lineIndex, 1);
+        renderCurrentPage();
+      }
+      if (event.target.dataset.go) navigate(event.target.dataset.go);
+    });
+
+    document.addEventListener("change", event => {
+      if (event.target.id === "project-select") setMode(event.target.value);
+      if (event.target.id === "option-count") {
+        captureOptions();
+        ensureOptions(Number(event.target.value));
+        renderCurrentPage();
+      }
+      if (event.target.id === "track-target") {
+        state.trackTarget = Math.max(.1, Number(event.target.value) || .1);
+        renderTracking();
+      }
+    });
+
+    document.addEventListener("input", event => {
+      if (event.target.matches("[data-name], [data-cost], [data-notes], [data-source], [data-quantity], #max-overrun")) {
+        captureOptions();
+      }
+    });
+
+    loadData()
+      .then(() => {
+        ensureOptions(3);
+        renderCurrentPage();
+      })
+      .catch(error => {
+        document.querySelector(".main").innerHTML = `<div class="inline-error"><strong>Fylm could not load.</strong> ${escapeHtml(error.message)} Use the project URL or run a local web server from the project folder.</div>`;
+      });
+  </script>
+</body>
+</html>
